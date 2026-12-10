@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started · SOAP Client</title>
+<meta name="description" content="Send your first SOAP request, then learn variables, environments and secrets with the sample project that comes with SOAP Client.">
+<link rel="icon" href="../assets/favicon.png">
+<meta property="og:title" content="Getting started with SOAP Client">
+<meta property="og:description" content="Your first request, variables, environments and secrets, step by step.">
+<meta property="og:image" content="https://yedhu.me/soap-client/assets/screenshots/getting-started/first-send.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --bg: #0d0f12; --panel: #15181d; --fg: #e6e8eb; --muted: #8b929c; --line: #232830;
+    --green: #4ade80; --blue: #60a5fa; --amber: #f5b35b;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  p { margin: 0; }
+  code, kbd { font-family: var(--mono); }
+  code, kbd { font-size: 0.82em; color: var(--fg); background: var(--panel); border: 1px solid var(--line);
+              border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere; }
+  kbd { white-space: nowrap; }
+
+  nav.top { display: flex; align-items: center; justify-content: space-between; height: 64px; font-family: var(--mono); font-size: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; }
+  .brand img { width: 24px; height: 24px; }
+  nav.top .links { display: flex; gap: 22px; }
+  nav.top .links a { color: var(--muted); text-decoration: none; }
+  nav.top .links a:hover { color: var(--fg); }
+
+  header { padding: 72px 0 40px; display: grid; gap: 18px; }
+  .tag { font-family: var(--mono); font-size: 13px; color: var(--green); }
+  h1 { font-size: clamp(34px, 5vw, 54px); line-height: 1.08; letter-spacing: -0.03em; margin: 0; }
+  h1 span { color: var(--muted); }
+  .lead { color: var(--muted); font-size: 19px; max-width: 34em; }
+
+  .toc { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 14px 0; border-block: 1px solid var(--line);
+         font: 13px var(--mono); position: sticky; top: 0; background: var(--bg); z-index: 5; }
+  .toc a { color: var(--muted); text-decoration: none; }
+  .toc a:hover { color: var(--fg); }
+
+  section { padding: 72px 0 0; display: grid; gap: 22px; scroll-margin-top: 56px; }
+  section > h2 { font: 13px var(--mono); color: var(--green); font-weight: 400; margin: 0; }
+  h3 { margin: 0; font-size: clamp(22px, 2.6vw, 28px); letter-spacing: -0.02em; line-height: 1.2; }
+  .text { display: grid; gap: 14px; max-width: 44em; color: var(--muted); }
+  .text strong { color: var(--fg); font-weight: 600; }
+  .text ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+
+  .shot { margin: 0; }
+  .shot img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line); }
+  .shot figcaption { margin-top: 10px; font-size: 15px; color: var(--muted); }
+
+  .tip { border-left: 2px solid var(--green); padding: 2px 0 2px 16px; color: var(--muted); font-size: 16px; max-width: 46em; }
+  .tip strong { color: var(--fg); }
+
+  .results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line);
+             border: 1px solid var(--line); border-radius: 12px; overflow: hidden; max-width: 44em; }
+  .results div { background: var(--bg); padding: 14px 18px; }
+  .results b { display: block; font: 600 13px var(--mono); }
+  .results span { font-size: 14.5px; color: var(--muted); }
+  .results em { font: normal 600 14.5px var(--mono); color: var(--green); }
+
+  ol.own { margin: 0; padding: 0; list-style: none; counter-reset: n; display: grid; gap: 1px; background: var(--line);
+           border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  ol.own li { counter-increment: n; background: var(--bg); padding: 20px 24px 20px 68px; position: relative; color: var(--muted); }
+  ol.own li::before { content: "0" counter(n); position: absolute; left: 24px; top: 21px; font: 13px var(--mono); color: var(--green); }
+  ol.own li > strong:first-child { display: block; color: var(--fg); font-size: 17px; margin-bottom: 2px; }
+
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; max-width: 44em; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 12px 18px; border-top: 1px solid var(--line); }
+  thead th { border-top: 0; font: 12px var(--mono); color: var(--muted); font-weight: 400; background: var(--panel); }
+  td { color: var(--muted); }
+
+  .next { margin: 96px 0 0; padding: 28px; border: 1px solid var(--line); border-radius: 12px; display: flex;
+          justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .next p { color: var(--muted); }
+  .next p strong { color: var(--fg); }
+  .btn { display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 8px; font-weight: 600;
+         font-size: 15px; text-decoration: none; border: 1px solid var(--line); }
+  .btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .btn:not(.primary):hover { border-color: var(--muted); }
+  .next .cta { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  footer { border-top: 1px solid var(--line); padding: 26px 0 40px; margin-top: 96px; font: 13px var(--mono); color: var(--muted); }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  footer a { color: var(--muted); text-decoration: none; margin-left: 22px; }
+  footer a:hover { color: var(--fg); }
+
+  @media (max-width: 860px) {
+    .results { grid-template-columns: 1fr; }
+    .hide-sm { display: none; }
+    footer a { margin: 0 18px 0 0; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="top" aria-label="Main">
+      <a class="brand" href="../"><img src="../assets/icon.svg" alt=""> soap-client</a>
+      <span class="links">
+        <a class="hide-sm" href="../#download">download</a>
+        <a class="hide-sm" href="../architecture/">architecture</a>
+        <a href="https://github.com/yedhukrishnan/soap-client">github →</a>
+      </span>
+    </nav>
+
+    <header>
+      <p class="tag">// getting started · v0.4.0</p>
+      <h1>Your first request.<br><span>Then make it yours.</span></h1>
+      <p class="lead">The app comes with a sample project that is already set up. This page walks through it: sending a
+        request, then the variables, environments and secrets behind it. After that, the same steps for your own service.</p>
+    </header>
+
+    <nav class="toc" aria-label="Steps">
+      <a href="#sample">01 sample</a>
+      <a href="#send">02 send</a>
+      <a href="#variables">03 variables</a>
+      <a href="#environments">04 environments</a>
+      <a href="#secrets">05 secrets</a>
+      <a href="#suggestions">06 suggestions</a>
+      <a href="#own">your own service</a>
+      <a href="#keys">shortcuts</a>
+    </nav>
+
+    <section id="sample">
+      <h2>// 01 · open the sample project</h2>
+      <h3>Start with something that works.</h3>
+      <div class="text">
+        <p><a href="../#download">Install the app</a> and open it. On the welcome screen, click
+          <strong>Open the sample project</strong>. You can also open it any time from
+          <strong>Help → Open Sample Project</strong>.</p>
+        <p>The sample calls a free public calculator service. It has a request for each operation (Add, Subtract,
+          Multiply and Divide) and opens on the one named <strong>Start here</strong>.</p>
+      </div>
+      <figure class="shot">
+        <img src="../assets/screenshots/getting-started/welcome.jpg" width="1600" height="1041" loading="lazy"
+             alt="The welcome screen, with an Open the sample project link under the Import WSDL and Open Project buttons">
+      </figure>
+    </section>
+
+    <section id="send">
+      <h2>// 02 · send it</h2>
+      <h3>Press Send.</h3>
+      <div class="text">
+        <p>Click <strong>Send</strong> or press <kbd>⌘ ↩</kbd> (<kbd>Ctrl Enter</kbd> on Linux). The response appears
+          below, formatted, with the status, the time it took and its size. The sample also comes with two checks
+          (assertions) that run on every response: the status is 200, and the response is not a SOAP fault.</p>
+        <p>The comment at the top of the request lists what to try next. Comments are sent with the request,
+          and the service ignores them.</p>
+      </div>
+      <figure class="shot">
+        <img src="../assets/screenshots/getting-started/first-send.jpg" width="1600" height="1041" loading="lazy"
+             alt="The Add request after sending: 200 OK in 645 ms, 2 of 2 assertions passed, and AddResult 7 in the response">
+        <figcaption>2 + 5 = <code>7</code>. Where do 2 and 5 come from? The request doesn't contain them.</figcaption>
+      </figure>
+    </section>
+
+    <section id="variables">
+      <h2>// 03 · variables</h2>
+      <h3>Placeholders, filled in when you send.</h3>
+      <div class="text">
+        <p>The endpoint is <code>{{calculatorUrl}}</code> and the numbers are <code>{{a}}</code> and <code>{{b}}</code>.
+          Anything written as <code>{{name}}</code> is a <strong>variable</strong>: the app puts in its value when the
+          request is sent, so the request itself stays the same.</p>
+        <ul>
+          <li><strong>Hover a variable</strong> in the request to see its value and where that value comes from.</li>
+          <li>The line under the endpoint shows the address the request will actually go to.</li>
+          <li>Variables work in the body, endpoint, SOAPAction, headers and authentication fields.</li>
+          <li>A variable that isn't defined anywhere is underlined in red.</li>
+        </ul>
+      </div>
+      <figure class="shot">
+        <img src="../assets/screenshots/getting-started/variable-hover.jpg" width="1600" height="1041" loading="lazy"
+             alt="Hovering {{a}} in the request body shows: a = 2 (environment &quot;Small numbers&quot;)">
+        <figcaption><code>a</code> is 2 here because the <strong>Small numbers</strong> environment is active.</figcaption>
+      </figure>
+    </section>
+
+    <section id="environments">
+      <h2>// 04 · environments</h2>
+      <h3>One set of requests, different values.</h3>
+      <div class="text">
+        <p>Variables are defined in <strong>Variables &amp; Environments</strong>: the <code>{{x}}</code> button next to
+          the environment picker at the top of the sidebar. There are two levels:</p>
+        <ul>
+          <li><strong>Project</strong> variables are the defaults. They apply everywhere.</li>
+          <li>An <strong>environment</strong> holds values for one situation: one supplier, or test and production. While it
+            is active, its variables replace project variables with the same name; marked <em>overrides</em>.
+            Anything it doesn't define comes from the project, as the <em>Inherited from Project</em> line shows.</li>
+        </ul>
+        <p>Switch environments with the picker in the sidebar and send again. The request doesn't change, but the
+          result does:</p>
+      </div>
+      <div class="results" aria-label="Results of Add in each environment">
+        <div><b>Small numbers</b><span>a = 2, b = 5 → </span><em>7</em></div>
+        <div><b>Large numbers</b><span>a = 1200, b = 34 → </span><em>1234</em></div>
+        <div><b>No environment</b><span>a = 10, b = 5 → </span><em>15</em></div>
+      </div>
+      <figure class="shot">
+        <img src="../assets/screenshots/getting-started/environment-override.jpg" width="1600" height="1041" loading="lazy"
+             alt="Variables &amp; Environments with Small numbers selected: a = 2 marked overrides, and calculatorUrl, b and apiKey inherited from Project">
+        <figcaption><strong>Small numbers</strong> only sets <code>a</code>. Everything else comes from the project.</figcaption>
+      </figure>
+    </section>
+
+    <section id="secrets">
+      <h2>// 05 · secrets</h2>
+      <h3>Passwords never go in the project file.</h3>
+      <div class="text">
+        <p>Click the lock next to a variable to make it <strong>secret</strong>. Its value then lives in the macOS
+          Keychain (unlocked with Touch ID) or your Linux keyring, never in the project file. In requests you use it like
+          any other variable, and it is masked (<code>••••••</code>) wherever the app shows what was sent.</p>
+        <p>In the sample, <code>apiKey</code> is a secret with no value yet. The <strong>Divide</strong> request sends it
+          as an <code>X-Api-Key</code> header. Type any made-up value next to it (the calculator ignores the header)
+          and send Divide.</p>
+      </div>
+      <figure class="shot">
+        <img src="../assets/screenshots/getting-started/project-variables.jpg" width="1600" height="1041" loading="lazy"
+             alt="Project variables calculatorUrl, a = 10 and b = 5, and apiKey locked as a secret with the hint: Not set, type a value and press Enter">
+        <figcaption>The project's defaults, with <code>apiKey</code> locked as a secret.</figcaption>
+      </figure>
+      <p class="tip">The first time the app needs your keychain, it explains why before macOS or Linux asks for
+        permission. <strong>Sharing a project file never shares your secrets:</strong> whoever opens it sets their own.</p>
+    </section>
+
+    <section id="suggestions">
+      <h2>// 06 · type two braces</h2>
+      <h3>Pick a variable instead of remembering it.</h3>
+      <div class="text">
+        <p>Type <code>{{</code> in the body, endpoint, SOAPAction, a header or an authentication field, and pick a
+          variable from the list. Each entry shows its value and where it comes from. Secret values are never shown.</p>
+      </div>
+      <figure class="shot">
+        <img src="../assets/screenshots/getting-started/variable-suggestions.jpg" width="1600" height="1041" loading="lazy"
+             alt="Typing {{ in the request body lists calculatorUrl, a, b and apiKey with their values, apiKey shown only as secret">
+      </figure>
+    </section>
+
+    <section id="own">
+      <h2>// your own service</h2>
+      <h3>The same steps, with your WSDL.</h3>
+      <ol class="own">
+        <li><strong>Import the WSDL</strong>
+          Click <strong>Import WSDL</strong> and paste a link or choose a file. Schemas it imports come along, and the
+          project works offline afterwards.</li>
+        <li><strong>Create a request</strong>
+          Click an operation in the sidebar. You get a ready-made request built from the WSDL, checked as you edit it.</li>
+        <li><strong>Turn the address into a variable</strong>
+          Click the <code>{{ }}</code> button next to the endpoint to move the address into a variable. The app can update
+          every request that uses the same address in one go.</li>
+        <li><strong>Add environments</strong>
+          In Variables &amp; Environments, add one per supplier or per stage, and give each its own values.</li>
+        <li><strong>Keep passwords secret</strong>
+          Lock any variable holding a password or key. If you type a password straight into a request, the app offers
+          to move it into a secret variable.</li>
+        <li><strong>Save the project</strong>
+          Press <kbd>⌘ S</kbd> to save it as a <code>.json</code> file you can share. Your work is also autosaved and
+          restored the next time you open the app.</li>
+      </ol>
+    </section>
+
+    <section id="keys">
+      <h2>// keyboard shortcuts</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Action</th><th>macOS</th><th>Linux</th></tr></thead>
+          <tbody>
+            <tr><td>Send the request</td><td><kbd>⌘ ↩</kbd></td><td><kbd>Ctrl Enter</kbd></td></tr>
+            <tr><td>Duplicate the request</td><td><kbd>⌘ D</kbd></td><td><kbd>Ctrl D</kbd></td></tr>
+            <tr><td>Save the project</td><td><kbd>⌘ S</kbd></td><td><kbd>Ctrl S</kbd></td></tr>
+            <tr><td>Save as…</td><td><kbd>⇧ ⌘ S</kbd></td><td><kbd>Ctrl Shift S</kbd></td></tr>
+            <tr><td>Open a project</td><td><kbd>⌘ O</kbd></td><td><kbd>Ctrl O</kbd></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="next">
+      <p><strong>That's the whole app.</strong> Questions or something missing? Open an issue.</p>
+      <div class="cta">
+        <a class="btn primary" href="../#download">Download</a>
+        <a class="btn" href="https://github.com/yedhukrishnan/soap-client/issues">Open an issue</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 Yedhu Krishnan · MIT</span>
+      <span>
+        <a href="../">home</a>
+        <a href="https://github.com/yedhukrishnan/soap-client">github</a>
+        <a href="https://github.com/yedhukrishnan/soap-client/issues">issues</a>
+        <a href="https://yedhu.me">yedhu.me</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>
