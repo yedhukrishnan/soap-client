@@ -12,6 +12,9 @@
   let renamingIface = $state<string | null>(null);
   let expanded = $state<Record<string, boolean>>({});
 
+  /** Pseudo-option of the environment picker that opens Variables & Environments. */
+  const MANAGE = "__manage__";
+
   const opKey = (w: WsdlEntry, i: Interface, o: Operation) => `${w.id}/${i.name}/${o.name}`;
 
   const matches = (o: Operation) => o.name.toLowerCase().includes(filter.trim().toLowerCase());
@@ -122,13 +125,22 @@
   <div class="envrow">
     <select
       value={app.project.activeEnvironment ?? ""}
-      onchange={(e) => app.setActiveEnvironment(e.currentTarget.value || null)}
-      title="Active environment"
+      onchange={(e) => {
+        const v = e.currentTarget.value;
+        if (v === MANAGE) {
+          // Not a real choice: put the selection back and open the dialog.
+          e.currentTarget.value = app.project.activeEnvironment ?? "";
+          app.varsOpen = true;
+        } else app.setActiveEnvironment(v || null);
+      }}
+      title="Active environment: its variables override the project's"
     >
       <option value="">No environment</option>
       {#each app.project.environments as env (env.id)}
         <option value={env.id}>{env.name}</option>
       {/each}
+      <option disabled>──────────</option>
+      <option value={MANAGE}>{app.project.environments.length ? "Manage environments…" : "Add an environment…"}</option>
     </select>
     <button class="vars" title="Variables & Environments" onclick={() => (app.varsOpen = true)}>{"{{x}}"}</button>
   </div>

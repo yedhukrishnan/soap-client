@@ -29,7 +29,10 @@
     {#if run?.sending}
       <span class="spinner"></span> Sending…
     {:else if run?.error}
-      <span class="dot bad"></span><span class="err">{run.error}</span>
+      <span class="dot bad"></span><span class="err" title={run.error}>{run.error}</span>
+      {#if run.error.includes("Variables & Environments")}
+        <button class="fix" onclick={() => (app.varsOpen = true)}>Open Variables…</button>
+      {/if}
     {:else if resp}
       <span class="dot {statusClass}"></span>
       <b>{resp.status} {resp.statusText}</b>
@@ -122,6 +125,14 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .fix {
+    flex-shrink: 0;
+    color: var(--accent);
+    font-size: 12px;
+  }
+  .fix:hover {
+    text-decoration: underline;
   }
   .meta {
     color: var(--muted);

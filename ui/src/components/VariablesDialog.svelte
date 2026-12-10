@@ -185,6 +185,19 @@
           {/if}
         </div>
 
+        {#if !vars.length}
+          <p class="intro">
+            {#if scope === "project"}
+              Project variables apply to every request. Add one, then write <code>{"{{name}}"}</code> in a request (or
+              type <code>{"{{"}</code> to pick it from a list).
+            {:else}
+              While <strong>{app.scopeName(scope)}</strong> is active, its variables replace project variables with the same
+              name; anything not defined here comes from the project.
+            {/if}
+            Click 🔓 to make a variable secret: its value is stored in your {secretStore}, never in the project file.
+          </p>
+        {/if}
+
         <table>
           <thead>
             <tr><th>Name</th><th>Value</th><th title={`Secret values are stored in your ${secretStore}`}>Secret</th><th></th></tr>
@@ -462,6 +475,12 @@
   .addvar {
     color: var(--accent);
     margin-top: 8px;
+  }
+  .intro {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.55;
+    margin: 0 0 12px;
   }
   .inherited {
     color: var(--muted);

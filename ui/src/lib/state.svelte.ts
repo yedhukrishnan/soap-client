@@ -357,10 +357,11 @@ class AppState {
     if (!req || this.runs[id]?.sending) return;
     this.keepOpen(id);
     const callId = uid();
-    const usesSecret = [...this.effectiveVars.values()].some(
-      (v) => v.secret && JSON.stringify(req.spec).match(new RegExp(`\\{\\{\\s*${v.name.replace(/[.]/g, "\\.")}\\s*\\}\\}`)),
+    const specText = JSON.stringify(req.spec);
+    const usedSecrets = [...this.effectiveVars.values()].filter(
+      (v) => v.secret && specText.match(new RegExp(`\\{\\{\\s*${v.name.replace(/[.]/g, "\\.")}\\s*\\}\\}`)),
     );
-    if (usesSecret && !(await this.ensureKeychainConsent())) {
+    if (usedSecrets.length && !(await this.ensureKeychainConsent())) {
       this.runs[id] = { sending: false, error: new KeychainDeclined().message };
       return;
     }
@@ -371,8 +372,22 @@ class AppState {
       const results = enabled.length ? await api.runAssertions($state.snapshot(enabled), response) : [];
       this.runs[id] = { sending: false, response, results };
     } catch (e) {
-      this.runs[id] = { sending: false, error: String(e) };
+      this.runs[id] = { sending: false, error: this.explainSendError(String(e), usedSecrets) };
     }
+  }
+
+  /** A defined secret with no stored value is reported as undefined by the backend; say what to do. */
+  private explainSendError(msg: string, usedSecrets: EffectiveVar[]) {
+    if (!msg.startsWith("Undefined variable")) return msg;
+    const unset = usedSecrets.filter((v) => msg.includes(`{{${v.name}}}`));
+    if (!unset.length) return msg;
+    for (const v of unset) this.secretStatus[v.key] = false;
+    const names = unset.map((v) => `{{${v.name}}}`).join(", ");
+    const one = unset.length === 1;
+    const hint = `${names} ${one ? "is a secret variable" : "are secret variables"} with no value yet: open Variables & Environments and type a value next to ${one ? "it" : "them"}.`;
+    // Only secrets missing: the hint says it all. Otherwise keep the full list too.
+    const total = (msg.match(/\{\{/g) ?? []).length;
+    return total === unset.length ? hint : `${msg} ${hint}`;
   }
 
   async cancel(id: string) {
