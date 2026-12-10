@@ -3,6 +3,7 @@
   import { isLiteral } from "../lib/secrets";
   import { app } from "../lib/state.svelte";
   import type { Auth, SavedRequest } from "../lib/types";
+  import { varComplete } from "../lib/varComplete";
 
   let { req }: { req: SavedRequest } = $props();
 
@@ -47,7 +48,13 @@
     {@const auth = req.spec.auth}
     <label>
       <span>Username</span>
-      <input bind:value={auth.username} oninput={() => app.markDirty()} autocomplete="off" spellcheck="false" />
+      <input
+        bind:value={auth.username}
+        oninput={() => app.markDirty()}
+        use:varComplete
+        autocomplete="off"
+        spellcheck="false"
+      />
     </label>
     <label>
       <span>Password</span>
@@ -55,6 +62,7 @@
         type={isLiteral(auth.password) ? "password" : "text"}
         bind:value={auth.password}
         oninput={() => app.markDirty()}
+        use:varComplete
         autocomplete="off"
         spellcheck="false"
         placeholder={"{{password}}"}

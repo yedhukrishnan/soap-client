@@ -1,6 +1,7 @@
 <script lang="ts">
   import { app } from "../lib/state.svelte";
   import type { SavedRequest } from "../lib/types";
+  import { varComplete } from "../lib/varComplete";
 
   let { req }: { req: SavedRequest } = $props();
   const dirty = () => app.markDirty();
@@ -12,6 +13,7 @@
     <input
       value={req.spec.soapAction ?? ""}
       spellcheck="false"
+      use:varComplete
       oninput={(e) => {
         req.spec.soapAction = e.currentTarget.value || null;
         dirty();
@@ -31,7 +33,7 @@
         <tr>
           <td class="chk"><input type="checkbox" bind:checked={h.enabled} onchange={dirty} title="Enabled" /></td>
           <td><input placeholder="Name" bind:value={h.name} oninput={dirty} spellcheck="false" /></td>
-          <td><input placeholder="Value" bind:value={h.value} oninput={dirty} spellcheck="false" /></td>
+          <td><input placeholder={"Value, e.g. {{apiKey}}"} bind:value={h.value} oninput={dirty} use:varComplete spellcheck="false" /></td>
           <td class="chk">
             <button
               class="del"

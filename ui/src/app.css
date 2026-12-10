@@ -159,3 +159,39 @@ kbd {
   text-decoration: underline wavy var(--danger);
   border-radius: 3px;
 }
+
+/* {{variable}} completion under inputs (lib/varComplete.ts); outside any dialog, so global. */
+.var-complete {
+  position: fixed;
+  z-index: 1000;
+  max-width: 420px;
+  max-height: 220px;
+  overflow-y: auto;
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+  padding: 3px;
+  font-size: 12px;
+}
+.var-option {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.var-option.on,
+.var-option:hover {
+  background: var(--selected);
+}
+.var-name {
+  font-family: var(--mono);
+}
+.var-info {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

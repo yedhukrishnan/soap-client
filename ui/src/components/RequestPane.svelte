@@ -5,6 +5,7 @@
   import { shortcut } from "../lib/platform";
   import { app, isHttpUrl } from "../lib/state.svelte";
   import type { Issue, SavedRequest, ValidationTarget } from "../lib/types";
+  import { varComplete } from "../lib/varComplete";
   import AssertionsEditor from "./AssertionsEditor.svelte";
   import AuthEditor from "./AuthEditor.svelte";
   import HeadersEditor from "./HeadersEditor.svelte";
@@ -146,6 +147,7 @@
       placeholder={endpointHint}
       bind:value={req.spec.endpoint}
       oninput={() => app.markDirty()}
+      use:varComplete
       spellcheck="false"
     />
     <datalist id="endpoints-{req.id}">

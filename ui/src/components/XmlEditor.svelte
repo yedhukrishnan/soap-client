@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from "svelte";
   import { currentTheme, modelFor, monaco } from "../lib/monaco";
-  import type { EffectiveVar } from "../lib/state.svelte";
+  import { app, type EffectiveVar } from "../lib/state.svelte";
+  import { describeVar, matchVars } from "../lib/varComplete";
   import type { Issue } from "../lib/types";
 
   interface Props {
@@ -26,6 +27,7 @@
   let ownModel: monaco.editor.ITextModel | undefined;
   let applying = false;
   let decorations: monaco.editor.IEditorDecorationsCollection | undefined;
+  let completion: monaco.IDisposable | undefined;
 
   /** Escape Markdown so untrusted text renders literally in Monaco hovers. */
   const md = (s: string) => s.replace(/[\\`*_{}[\]()#+\-.!|<>~]/g, "\\$&");
@@ -44,11 +46,12 @@
       const end = model.getPositionAt(m.index! + m[0].length);
       const v = vars.get(m[1]);
       // Values come from project files (possibly someone else's): escape Markdown.
+      const where = v && (v.scope === "project" ? "project variable" : `environment "${md(app.scopeName(v.scope))}"`);
       const hover = !v
-        ? `Undefined variable ${md(m[1])}: define it in Variables & Environments`
+        ? `Undefined variable ${md(m[1])}: define it in Variables & Environments (the button next to the environment picker)`
         : v.secret
-          ? `${md(v.name)}: secret (${v.scope === "project" ? "project" : "environment"} variable)`
-          : `${md(v.name)} = ${md(v.value)}`;
+          ? `🔒 ${md(v.name)}: secret, stored in your OS keychain (${where})`
+          : `${md(v.name)} = ${v.value ? md(v.value) : "(empty)"} (${where})`;
       list.push({
         range: new monaco.Range(start.lineNumber, start.column, end.lineNumber, end.column),
         options: { inlineClassName: v ? "var-ok" : "var-missing", hoverMessage: { value: hover } },
@@ -121,6 +124,37 @@
       decorate();
       mark();
     });
+    // "{{" lists the variables in scope. Monaco providers are per language, so only answer
+    // for this editor's model, and only when variables are in play (not for responses).
+    completion = monaco.languages.registerCompletionItemProvider("xml", {
+      triggerCharacters: ["{"],
+      provideCompletionItems(model, pos) {
+        if (!vars || model !== editor?.getModel()) return { suggestions: [] };
+        const before = model.getValueInRange(new monaco.Range(pos.lineNumber, 1, pos.lineNumber, pos.column));
+        const m = /\{\{\s*([A-Za-z0-9_.-]*)$/.exec(before);
+        if (!m) return { suggestions: [] };
+        const after = model.getValueInRange(
+          new monaco.Range(pos.lineNumber, pos.column, pos.lineNumber, model.getLineMaxColumn(pos.lineNumber)),
+        );
+        const closing = /^[A-Za-z0-9_.-]*\s*\}\}/.exec(after);
+        const range = new monaco.Range(
+          pos.lineNumber,
+          pos.column - m[1].length,
+          pos.lineNumber,
+          pos.column + (closing ? closing[0].length : 0),
+        );
+        return {
+          suggestions: matchVars("").map((v, i) => ({
+            label: { label: v.name, description: describeVar(v) },
+            kind: monaco.languages.CompletionItemKind.Variable,
+            insertText: `${v.name}}}`,
+            filterText: v.name,
+            sortText: String(i).padStart(4, "0"),
+            range,
+          })),
+        };
+      },
+    });
     editor.addAction({
       id: "soap.send",
       label: "Send Request",
@@ -165,6 +199,7 @@
   });
 
   onDestroy(() => {
+    completion?.dispose();
     editor?.dispose();
     ownModel?.dispose();
   });
