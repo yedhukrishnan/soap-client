@@ -36,9 +36,14 @@
   nav.top { display: flex; align-items: center; justify-content: space-between; height: 64px; font-family: var(--mono); font-size: 14px; }
   .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; }
   .brand img { width: 24px; height: 24px; }
-  nav.top .links { display: flex; gap: 22px; }
-  nav.top .links a { color: var(--muted); text-decoration: none; }
-  nav.top .links a:hover { color: var(--fg); }
+  nav .links { display: flex; gap: 22px; }
+  nav .links a { color: var(--muted); text-decoration: none; padding-bottom: 3px; border-bottom: 1px solid transparent; }
+  nav .links a:hover { color: var(--fg); }
+  nav .links a[aria-current="page"] { color: var(--fg); border-bottom-color: var(--green); }
+  @media (max-width: 560px) {
+    nav .links { gap: 14px; font-size: 12.5px; }
+    nav .links a.home, .brand .name { display: none; } /* the logo links home */
+  }
 
   header { padding: 72px 0 40px; display: grid; gap: 18px; }
   .tag { font-family: var(--mono); font-size: 13px; color: var(--green); }
@@ -132,7 +137,6 @@
     header { padding: 40px 0 28px; }
     .two, .concept { grid-template-columns: 1fr; }
     .concept { gap: 14px; }
-    nav.top .links a.hide-sm { display: none; }
     footer a { margin: 0 18px 0 0; }
   }
   @media (max-width: 560px) {
@@ -145,10 +149,11 @@
 <body>
   <div class="wrap">
     <nav class="top" aria-label="Main">
-      <a class="brand" href="../"><img src="../assets/icon.svg" alt=""> soap-client</a>
+      <a class="brand" href="../"><img src="../assets/icon.svg" alt=""> <span class="name">soap-client</span></a>
       <span class="links">
-        <a class="hide-sm" href="../#download">download</a>
-        <a class="hide-sm" href="../getting-started/">getting started</a>
+        <a class="home" href="../">home</a>
+        <a href="../getting-started/">getting started</a>
+        <a href="../architecture/" aria-current="page">architecture</a>
         <a href="https://github.com/yedhukrishnan/soap-client">github →</a>
       </span>
     </nav>
