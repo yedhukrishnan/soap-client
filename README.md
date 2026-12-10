@@ -22,7 +22,8 @@ KWallet or KeePassXC must be running; without one they are kept only until the a
 
 The quickest way in is the sample project: click **Open the sample project** on the welcome screen
 (or **Help › Open Sample Project**). It calls a free public calculator service and is already set up
-with variables, two environments and a secret. To do the same with your own service:
+with variables, two environments and a secret. The [getting started guide](https://yedhu.me/soap-client/getting-started/)
+walks through it step by step, with screenshots. In short, to do the same with your own service:
 
 1. **Import a WSDL** from a link or a file, then click an operation in the sidebar to create a request.
 2. **Add variables:** open **Variables & Environments** (the `{{x}}` button next to the environment
