@@ -30,6 +30,7 @@ pub fn run() {
             commands::validate_request,
             commands::save_project,
             commands::open_project,
+            commands::sample_project,
             commands::session_load,
             commands::session_save,
             commands::secret_backend,

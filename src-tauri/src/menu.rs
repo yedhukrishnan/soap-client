@@ -2,7 +2,7 @@
 //! links. Links are opened from Rust, so the webview needs no opener permission.
 
 use tauri::menu::{AboutMetadata, CheckMenuItem, Menu, MenuEvent, MenuItem, MenuItemKind, PredefinedMenuItem, Submenu};
-use tauri::{AppHandle, Runtime};
+use tauri::{AppHandle, Emitter, Runtime};
 use tauri_plugin_opener::OpenerExt;
 
 use crate::{appearance, updates};
@@ -11,6 +11,9 @@ pub const AUTHOR: &str = "Yedhu Krishnan";
 pub const EMAIL: &str = "dev@yedhu.me";
 pub const WEBSITE: &str = "https://yedhu.me";
 pub const REPOSITORY: &str = "https://github.com/yedhukrishnan/soap-client";
+
+/// Help › Open Sample Project: handled by the frontend, which owns the project.
+pub const SAMPLE_ID: &str = "help.sample";
 
 /// Help-menu item ids and the URL each opens.
 const LINKS: &[(&str, &str, &str)] = &[
@@ -62,11 +65,14 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         let (id, label, _) = LINKS[i];
         MenuItem::with_id(app, id, label, true, None::<&str>)
     };
+    let sample = MenuItem::with_id(app, SAMPLE_ID, "Open Sample Project", true, None::<&str>)?;
     let help_menu = Submenu::with_items(
         app,
         "Help",
         true,
         &[
+            &sample,
+            &PredefinedMenuItem::separator(app)?,
             &link(0)?,
             &link(1)?,
             &PredefinedMenuItem::separator(app)?,
@@ -155,7 +161,9 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
 /// Open the URL behind a Help-menu item (only the fixed URLs above can be opened), or
 /// handle the update items.
 pub fn on_event<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
-    if event.id() == updates::CHECK_NOW_ID {
+    if event.id() == SAMPLE_ID {
+        let _ = app.emit("open-sample", ());
+    } else if event.id() == updates::CHECK_NOW_ID {
         updates::check_now(app);
     } else if event.id() == updates::AUTO_CHECK_ID {
         updates::toggle_auto(app);

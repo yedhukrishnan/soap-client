@@ -280,7 +280,8 @@
       {/each}
     {:else}
       <div class="empty">
-        No WSDLs yet.<br />Import one to get started.
+        No WSDLs yet.<br />Import one to get started,<br />or
+        <button class="link" onclick={() => app.openSample()}>try the sample project</button>.
       </div>
     {/each}
   </div>
@@ -557,6 +558,14 @@
     text-align: center;
     padding: 32px 8px;
     line-height: 1.6;
+  }
+  .empty .link {
+    color: var(--accent);
+    font-size: inherit;
+    padding: 0;
+  }
+  .empty .link:hover {
+    text-decoration: underline;
   }
   .import {
     margin: 8px;

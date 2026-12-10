@@ -158,6 +158,12 @@ pub fn open_project(path: PathBuf) -> CmdResult<Project> {
     project::load(&project_path(path)?).map_err(|e| e.to_string())
 }
 
+/// The built-in sample project (fresh ids every time).
+#[tauri::command]
+pub fn sample_project() -> CmdResult<Project> {
+    soap_core::sample::sample_project().map_err(|e| e.to_string())
+}
+
 // ---- session autosave ----
 
 #[tauri::command]

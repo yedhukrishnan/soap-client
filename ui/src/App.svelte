@@ -54,10 +54,13 @@
     }, UPDATE_CHECK_DELAY_MS);
     // The result of Help › Check for Updates… (or the app menu on macOS).
     const unlistenUpdate = listen<UpdateStatus>("update-status", (e) => (app.updateStatus = e.payload));
+    // Help › Open Sample Project.
+    const unlistenSample = listen("open-sample", () => app.openSample());
     return () => {
       clearTimeout(updateTimer);
       unlisten.then((f) => f());
       unlistenUpdate.then((f) => f());
+      unlistenSample.then((f) => f());
     };
   });
 
@@ -139,6 +142,10 @@
             <button class="primary" onclick={() => (app.importOpen = true)}>Import WSDL…</button>
             <button class="secondary" onclick={() => app.openProject()}>Open Project…</button>
           </div>
+          <p class="sample">
+            New here? <button class="link" onclick={() => app.openSample()}>Open the sample project</button>: a ready-made
+            calculator service<br />with variables, environments and a secret, so you can see how they fit together.
+          </p>
         {/if}
         <p class="keys">
           <kbd>{shortcut("Enter")}</kbd> send · <kbd>{shortcut("D")}</kbd> duplicate · <kbd>{shortcut("S")}</kbd> save ·
@@ -240,6 +247,18 @@
     gap: 8px;
     justify-content: center;
     margin: 18px 0;
+  }
+  .sample {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .sample .link {
+    color: var(--accent);
+    font-size: inherit;
+    padding: 0;
+  }
+  .sample .link:hover {
+    text-decoration: underline;
   }
   .keys {
     font-size: 12px;

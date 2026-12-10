@@ -440,6 +440,19 @@ class AppState {
     }
   }
 
+  /** Replace the project with the built-in sample (unsaved, so Save asks where to put it). */
+  async openSample() {
+    if (!(await this.confirmDiscard())) return;
+    try {
+      const project = await api.sampleProject();
+      this.reset(project, null);
+      const first = project.requests[0];
+      if (first) this.openRequest(first.id);
+    } catch (e) {
+      await message(String(e), { title: "Could not open the sample project", kind: "error" });
+    }
+  }
+
   async save(saveAs = false) {
     let path = this.path;
     if (!path || saveAs) {

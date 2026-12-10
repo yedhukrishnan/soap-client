@@ -7,6 +7,7 @@ pub mod envelope;
 pub mod error;
 pub mod http;
 pub mod project;
+pub mod sample;
 pub mod session;
 pub mod validate;
 pub mod update;

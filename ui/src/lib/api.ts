@@ -18,6 +18,7 @@ export const api = {
     invoke<Issue[]>("validate_request", { body, target, varNames }),
   saveProject: (path: string, project: Project) => invoke<void>("save_project", { path, project }),
   openProject: (path: string) => invoke<Project>("open_project", { path }),
+  sampleProject: () => invoke<Project>("sample_project"),
 
   sessionLoad: () => invoke<Session | null>("session_load"),
   sessionSave: (session: Session) => invoke<void>("session_save", { session }),
