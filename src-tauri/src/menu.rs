@@ -17,6 +17,7 @@ pub const SAMPLE_ID: &str = "help.sample";
 
 /// Help-menu item ids and the URL each opens.
 const LINKS: &[(&str, &str, &str)] = &[
+    ("help.start", "Getting Started", "https://github.com/yedhukrishnan/soap-client#getting-started"),
     ("help.source", "Source Code on GitHub", REPOSITORY),
     ("help.issue", "Report an Issue…", "https://github.com/yedhukrishnan/soap-client/issues"),
     ("help.website", "yedhu.me", WEBSITE),
@@ -72,12 +73,13 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         true,
         &[
             &sample,
-            &PredefinedMenuItem::separator(app)?,
             &link(0)?,
-            &link(1)?,
             &PredefinedMenuItem::separator(app)?,
+            &link(1)?,
             &link(2)?,
+            &PredefinedMenuItem::separator(app)?,
             &link(3)?,
+            &link(4)?,
             #[cfg(not(target_os = "macos"))]
             &PredefinedMenuItem::separator(app)?,
             #[cfg(not(target_os = "macos"))]

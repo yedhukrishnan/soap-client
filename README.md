@@ -18,6 +18,23 @@ Small. Secure. Just SOAP. A clutter-free desktop client for testing SOAP web ser
 Secrets are kept in your keyring through the Secret Service API, so a keyring such as GNOME Keyring,
 KWallet or KeePassXC must be running; without one they are kept only until the app quits.
 
+## Getting started
+
+The quickest way in is the sample project: click **Open the sample project** on the welcome screen
+(or **Help › Open Sample Project**). It calls a free public calculator service and is already set up
+with variables, two environments and a secret. To do the same with your own service:
+
+1. **Import a WSDL** from a link or a file, then click an operation in the sidebar to create a request.
+2. **Add variables:** open **Variables & Environments** (the `{{x}}` button next to the environment
+   picker). Project variables apply to every request.
+3. **Use them** by writing `{{name}}` in the body, endpoint, SOAPAction, headers or auth fields, or type
+   `{{` to pick one from a list. Hover a variable in the body to see its value and where it comes from.
+4. **Add environments** (e.g. one per supplier, or test and production) in the same dialog. While an
+   environment is active, its variables replace project variables with the same name. Switch with the
+   picker at the top of the sidebar.
+5. **Mark passwords and keys as secret** with the 🔓 button. Their values go to your OS keychain and
+   never into the project file; requests use them like any other variable.
+
 ## Features
 
 - **Import a WSDL** from a link or a file, including the schemas it imports. Works offline afterwards.
